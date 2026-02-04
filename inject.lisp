@@ -15,6 +15,8 @@
 ;; Utils
 
 
+;; SET-FORMFIELD and SET-CHECKBOX should be skippable like SET BOOKMARK!!!!!!!!!!!!!
+
 (defun set-formfield (doc label value)
   (setf (?result (!item (?formfields doc) label))
         value))
@@ -26,12 +28,21 @@
 
 
 (defun select-bookmark (document bookmark &key (if-not-found :skip))
-  (cclet* ((item (!item (?bookmarks document) bookmark)))
-    (!select item)
-    (?selection (?activewindow document))))
+  (cclet* ((bookmarks (?bookmarks document))
+           (exists-p  (!exists bookmarks bookmark))
+           (item      (when exists-p (!item bookmarks bookmark))))
+    (cond (exists-p
+           ;; When bookmark exists, select it and return the selection
+           (!select item)
+           (?selection (?activewindow document)))
+          ((eq if-not-found :error)
+           ;; When it doesn't and IF-NOT-FOUND is set to :ERROR, raise an error
+           (error "Bookmark ~a not found!" bookmark))
+          ;; Otherwise, just return NIL
+          (t nil))))
 
 
-(defun set-bookmark (document bookmark string &key (if-not-found :error))
+(defun set-bookmark (document bookmark string &key (if-not-found :skip))
   ;; TYPETEXT will not overwrite selection if the new string is ""...
   (cclet* ((notnull (if (string= string "") " " string))
            (select  (select-bookmark document bookmark :if-not-found if-not-found)))
@@ -172,23 +183,6 @@
 (defparameter *plist* '())
 
 
-#|(defun act-on-description (description row document)
-  (destructuring-bind (&key target row-args literals plist-keys generator injector &allow-other-keys)
-      description
-    (let ((row-args* (mapcar #'(lambda (column) (xcref row column)) row-args))
-          (plist-vals (mapcar #'(lambda (key) (getf *plist* key)) plist-keys)))
-#|      (wg-msg "~a  ~a  ~a"
-              (symbol-function 'set-checkbox)
-              (symbol-function 'set-bookmark)
-              (symbol-function 'set-formfield))|#
-      (flet ((evalfn (lambda)
-;               (if (symbolp lambda)
-;                 (symbol-function lambda)
-                 (eval `(function ,lambda))))
-        ;)
-        (funcall (evalfn injector) document target
-                 (apply (evalfn generator)
-                        (append row-args* literals plist-vals)))))))|#
 (defun act-on-description (description row document)
   (destructuring-bind (&key target row-args literals plist-keys generator injector &allow-other-keys)
       description
@@ -211,28 +205,32 @@
             (!save doc)
             (when (get-state obj :inject-save-pdf)
               (!saveas2 doc (concatenate 'string outname ".pdf") +wd-format-pdf+))))))
-    (dump obj "~a~%" (funcall (get-state obj :inject-dump-fn) row))
+;    (dump obj "~a~%" (funcall (get-state obj :inject-dump-fn) row))
+    (disp obj "~a~%" (funcall (get-state obj :inject-dump-fn) row))
     (pstep obj)
     (pabort obj)))
 
 
 (defun load-descriptions (file)
-  (let ((descriptions (with-open-file (f file :direction :input :external-format :default)
-                        (read f))))
-    ;; replacing function references with fn objects
-    (mapcar #'(lambda (description)
-                (destructuring-bind (&key generator injector &allow-other-keys)
-                    description
-                  (mapc #'(lambda (key value)
-                            (setf (getf description key)
-                                  ;; If reference is a LAMBDA expression, compile it
-                                  (if (listp value)
-                                    (compile nil value)
-                                    ;; If it is a symbol, take the fn bound to it
-                                    (symbol-function value))))
-                        '(:generator :injector) (list generator injector))
-                  description))
-            descriptions)))
+  (destructuring-bind (params descriptions)
+      (with-open-file (f file :direction :input :external-format :default)
+        (list (read f) (read f)))
+    (values
+     params
+     ;; replacing function references with fn objects
+     (mapcar #'(lambda (description)
+                 (destructuring-bind (&key generator injector &allow-other-keys)
+                     description
+                   (mapc #'(lambda (key value)
+                             (setf (getf description key)
+                                   ;; If reference is a LAMBDA expression, compile it
+                                   (if (listp value)
+                                     (compile nil value)
+                                     ;; If it is a symbol, take the fn bound to it
+                                     (symbol-function value))))
+                         '(:generator :injector) (list generator injector))
+                   description))
+             descriptions))))
 
 
 (defun injection (obj &key (plist '()) (greeting ""))
@@ -244,7 +242,8 @@
       (setf (pstep-limit obj)
             (xarray-actual-height 
              (source-data obj sourcekey)))
-      (dump obj greeting)
+;      (dump obj greeting)
+      (disp obj greeting)
       ;; Starting process
       (process-table obj))))
 

@@ -3,15 +3,22 @@
 
 
 
+;; Settings plist
+
+()
+
 
 ;; (transport :target     ; checkbox/formfield label
-;;            :row-args   ; a plist created from xarray columns
-;;            :extra-args ; another plist with arbitrary values
-;;            :generator  ; produces the value to inject; receives either a single arg or a plist (concatenation of ROW-BINDS and EXTRA-ARGS)
-;;            :injector)  ; injects the value into doc, may target any structural part; args are: DOCUMENT, LABEL, VALUE
-
-
-
+;;            :row-args   ; a list created from xarray columns
+;;            :literals   ; another list with arbitrary values
+;;            :plist-keys ; values from the plist provided to
+                          ; INJECT:INJECTION
+;;            :generator  ; produces the value to inject; receives either
+                          ; a single arg or a plist (concatenation of
+                          ; ROW-BINDS and EXTRA-ARGS)
+;;            :injector)  ; injects the value into doc, may target any
+                          ; structural part; args are:
+                          ; DOCUMENT, LABEL, VALUE
 
 
 (
