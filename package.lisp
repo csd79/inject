@@ -5,7 +5,7 @@
 
 
 (defpackage #:inject
-  (:use #:cl #:ccom3 #:msoffice #:wax)
+  (:use #:cl #:ccom4 #:ccoffice #:wax)
   (:export
    #:set-formfield
    #:set-checkbox

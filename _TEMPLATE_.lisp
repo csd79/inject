@@ -1,33 +1,70 @@
-;;; Feloldott Megrendelo_2_9-1.docx kitöltésének leírása
+;;; INJECT descriptions template
 ;;; ISO 8859-2, CR LF
 
 
 
-;; Settings plist
+#|
+When we load the descriptions file with INJECT::LOAD-DESCRIPTIONS,
+it will return a value for each of the following two lists.
+ |#
 
-()
+;;; Parameters ---------------------------------------------------
+
+#|
+The first list is supposed to be a property list, which can be used
+to pass values from the description file to the program.
+ |#
+
+(:starting-row 3 :header-row 1)
 
 
-;; (transport :target     ; checkbox/formfield label
-;;            :row-args   ; a list created from xarray columns
-;;            :literals   ; another list with arbitrary values
-;;            :plist-keys ; values from the plist provided to
-                          ; INJECT:INJECTION
-;;            :generator  ; produces the value to inject; receives either
-                          ; a single arg or a plist (concatenation of
-                          ; ROW-BINDS and EXTRA-ARGS)
-;;            :injector)  ; injects the value into doc, may target any
-                          ; structural part; args are:
-                          ; DOCUMENT, LABEL, VALUE
 
+;;; Descriptions -------------------------------------------------
+
+#|
+The second list contains descriptions about each field we want to
+fill in the document. Each description contains the following pairs
+of keys and values:
+
+:field       Textual title of the field, will appear in error messages.
+
+:targets     A list of string labels or numbers of the targeted checkboxes
+             or formfields.
+
+:row-args    A list of xarray columns, the values of which we want to
+             use when generating the field value. The xarray must first
+             be loaded into the WAX-APP object and identified with the
+             key stored as :INJECT-SOURCEKEY value in the object's state.
+
+             When data from any other data source in the WAX-APP object
+             is needed for calculating the field value, those pieces of
+             data can be included in the plist passed to INJECT::INJECTION.
+
+:literals    A list with arbitrary values, which the generator function
+             will also receive.
+
+:plist-keys  Keys for any values in the plist provided to INJECT:INJECTION,
+             values of which the generator function will also receive.
+
+:generator   The function to calculate the value to inject. Receives a list
+             of parameters concatenated from:
+             - values for :ROW-ARGS
+             - the values in :LITERALS
+             - values associated with :PLIST-KEYS
+
+:injector    The function to inject the calculated value. Different injector
+             functions may target different structural parts of a document.
+             The function will receive the following arguments:
+             - DOCUMENT
+             - LABEL
+             - VALUE
+ |#
 
 (
- 
- 
+  
  (
-  ;; "(1) Munkatársi (üzleti) aláíró tanúsítvány"
-;  :target     "Jelölõ6"
-  :target     1
+  :field      "(1) Munkatársi (üzleti) aláíró tanúsítvány"
+  :target     (1)
   :row-args   ()
   :literals   (t)
   :plist-keys ()
@@ -37,8 +74,8 @@
  
  
  (
-  ;; "(1) Szervezeti bélyegzõ tanúsítvány"
-  :target     2
+  :field      "(1) Szervezeti bélyegzõ tanúsítvány"
+  :targets    (2)
   :row-args   ()
   :literals   (nil)
   :plist-keys ()
@@ -48,9 +85,8 @@
  
 
  (
-  ;; "(1) Eszköz bélyegzõ tanúsítvány"
-;  :target     "Jelölõ3"
-  :target     3
+  :field      "(1) Eszköz bélyegzõ tanúsítvány"
+  :targets    (3)
   :row-args   ()
   :literals   (nil)
   :plist-keys ()
@@ -60,8 +96,8 @@
  
  
  (
-  ;; "(1.2) E-ügyintézés célú tanúsítvány (KET, KGyHSz)"
-  :target     "EugyintNegyzet"
+  :field      "(1.2) E-ügyintézés célú tanúsítvány (KET, KGyHSz)"
+  :targets    (4)
   :row-args   ()
   :literals   ("E-ügyintézés célú (kiadmányozói)")
   :plist-keys ()
@@ -74,8 +110,8 @@
  
  
  (
-  ;; "(1.2) Általános célú tanúsítvány"
-  :target     "AltalanosNegyzet"
+  :field      "(1.2) Általános célú tanúsítvány"
+  :targets    (5)
   :row-args   ()
   :literals   ("E-ügyintézés célú (kiadmányozói)")
   :plist-keys ()
@@ -85,8 +121,8 @@
  
  
  (
-  ;; "(1.3) Ügyintézésben közremûködõ ügyintézõ"
-  :target     "UgyintezoiNegyzet"
+  :field      "(1.3) Ügyintézésben közremûködõ ügyintézõ"
+  :targets    (6)
   :row-args   ()
   :literals   ("E-ügyintézés célú (kiadmányozói)")
   :plist-keys ()
@@ -96,8 +132,8 @@
  
  
  (
-  ;; "(1.3) Ügyintézést biztosító szerv nevében történõ kiadmányozást végzõ"
-  :target     "KiadmanyozoiNegyzet"
+  :field      "(1.3) Ügyintézést biztosító szerv nevében történõ kiadmányozást végzõ"
+  :targets    (7)
   :row-args   ()
   :literals   ("E-ügyintézés célú (kiadmányozói)")
   :plist-keys ()
@@ -107,9 +143,8 @@
  
  
  (
-  ;; "(1.3) Ügyintézést biztosító szerv vagy annak szervezeti egysége (szervezeti bélyegzõ tanúsítvány)"
-;  :target     "Jelölõ12"
-  :target     8
+  :field      "(1.3) Ügyintézést biztosító szerv vagy annak szervezeti egysége (szervezeti bélyegzõ tanúsítvány)"
+  :targets    (8)
   :row-args   ()
   :literals   (nil)
   :plist-keys ()
@@ -119,9 +154,8 @@
  
  
  (
-  ;; "(1.3) Ügyintézést biztosító szerv által mûködtetett informatikai eszköz (eszköz bélyegzõ tanúsítvány)"
-;  :target     "Jelölõ13"
-  :target     9
+  :field      "(1.3) Ügyintézést biztosító szerv által mûködtetett informatikai eszköz (eszköz bélyegzõ tanúsítvány)"
+  :targets    (9)
   :row-args   ()
   :literals   (nil)
   :plist-keys ()
@@ -131,8 +165,8 @@
  
  
  (
-  ;; "(1.4) 0 Ft"
-  :target     "NullaNegyzet"
+  :field      "(1.4) 0 Ft"
+  :targets    (10)
   :row-args   ()
   :literals   (nil)
   :plist-keys ()
@@ -142,8 +176,8 @@
  
  
  (
-  ;; "(1.4) 1 000 000 Ft"
-  :target     "EgyNegyzet"
+  :field      "(1.4) 1 000 000 Ft"
+  :targets    (11)
   :row-args   ()
   :literals   (nil)
   :plist-keys ()
@@ -153,8 +187,8 @@
  
  
  (
-  ;; "(1.4) 20 000 000 Ft"
-  :target     "HuszNegyzet"
+  :field      "(1.4) 20 000 000 Ft"
+  :targets    (12)
   :row-args   ()
   :literals   (nil)
   :plist-keys ()
@@ -164,8 +198,8 @@
  
  
  (
-  ;; "(1.4) 200 000 000 Ft"
-  :target     "KetszazNegyzet"
+  :field      "(1.4) 200 000 000 Ft"
+  :targets    (13)
   :row-args   ()
   :literals   (t)
   :plist-keys ()
@@ -175,9 +209,52 @@
  
  
  (
-  ;; "(1.5) A tanúsítvány RSA algoritmussal kerüljön kiállításra"
-;  :target     "Jelölõ24"
-  :target     14
+  :field      "(1.5) A tanúsítvány RSA algoritmussal kerüljön kiállításra"
+  :targets    (14)
+  :row-args   ()
+  :literals   (nil)
+  :plist-keys ()
+  :generator  identity
+  :injector   set-checkbox
+  )
+ 
+ 
+ (
+  :field      "(1.6) USB token (QSCD)"
+  :targets    (14)
+  :row-args   ()
+  :literals   (nil)
+  :plist-keys ()
+  :generator  identity
+  :injector   set-checkbox
+  )
+ 
+ 
+ (
+  :field      "(1.6) Chipkártya (QSCD)"
+  :targets    (15)
+  :row-args   ()
+  :literals   (nil)
+  :plist-keys ()
+  :generator  identity
+  :injector   set-checkbox
+  )
+ 
+ 
+ (
+  :field      "(1.6) Chipkártya olvasó"
+  :targets    (16)
+  :row-args   ()
+  :literals   (nil)
+  :plist-keys ()
+  :generator  identity
+  :injector   set-checkbox
+  )
+ 
+ 
+ (
+  :field      "(1.6) CD"
+  :targets    (17)
   :row-args   ()
   :literals   (t)
   :plist-keys ()
@@ -187,8 +264,8 @@
  
  
  (
-  ;; "(1.6) USB token (QSCD)"
-  :target     "USBTokenNegyzet"
+  :field      "(1.6) Helyszíni átadást kérek"
+  :targets    (19)
   :row-args   ()
   :literals   (nil)
   :plist-keys ()
@@ -198,8 +275,8 @@
  
  
  (
-  ;; "(1.6) Chipkártya (QSCD)"
-  :target     "ChipkartyaNegyzet"
+  :field      "(1.6) Az igényhez PKCS10 kérés kapcsolódik"
+  :targets    (18)
   :row-args   ()
   :literals   (nil)
   :plist-keys ()
@@ -209,55 +286,8 @@
  
  
  (
-  ;; "(1.6) Chipkártya olvasó"
-;  :target     "Jelölõ24"
-  :target     17
-  :row-args   ()
-  :literals   (nil)
-  :plist-keys ()
-  :generator  identity
-  :injector   set-checkbox
-  )
- 
- 
- (
-  ;; "(1.6) CD"
-  :target     "CDNegyzet"
-  :row-args   ()
-  :literals   (t)
-  :plist-keys ()
-  :generator  identity
-  :injector   set-checkbox
-  )
- 
- 
- (
-  ;; "(1.6) Helyszíni átadást kérek"
-;  :target     "Jelölõ34"
-  :target     19
-  :row-args   ()
-  :literals   (nil)
-  :plist-keys ()
-  :generator  identity
-  :injector   set-checkbox
-  )
- 
- 
- (
-  ;; "(1.6) Az igényhez PKCS10 kérés kapcsolódik"
-;  :target     "Jelölõ34"
-  :target     20
-  :row-args   ()
-  :literals   (nil)
-  :plist-keys ()
-  :generator  identity
-  :injector   set-checkbox
-  )
- 
- 
- (
-  ;; "(2) Nyilatkozat (A fent megjelölt tanúsítvány(oka)t a..)"
-  :target     "NyilatkozatNegyzet"
+  :field      "(2) Nyilatkozat (A fent megjelölt tanúsítvány(oka)t a..)"
+  :targets    (20)
   :row-args   ()
   :literals   ("E-ügyintézés célú (kiadmányozói)")
   :plist-keys ()
@@ -267,34 +297,34 @@
                         :test #'string=))
   :injector   set-checkbox
   )
-
+ 
  
  (
-  ;; "(3) Szervezet neve"
-  :target     "SzervezetNeve"
+  :field      "(3) Szervezet neve"
+  :targets    (21)
   :row-args   (1)
   :literals   ()
   :plist-keys ()
   :generator  clean-string
-  :injector   set-bookmark
+  :injector   set-formfield
   )
  
  
  (
-  ;; "(3) Adószám"
-  :target     "Adoszam"
+  :field      "(3) Adószám"
+  :targets    (22)
   :row-args   (2)
   :literals   ()
   :plist-keys ()
-  :generator  (lambda (value) (parse-string (round (parse-number value))))
-  :injector   set-bookmark
+;  :generator  (lambda (value) (parse-string (round (parse-taxid value))))
+  :generator  taxid
+  :injector   set-formfield
   )
  
  
  (
-  ;; "(3) Ha van közösségi, akkor az jelenjen meg tanúsítványban"
-;  :target     "Jelölõ33"
-  :target     22
+  :field      "(3) Ha van közösségi, akkor az jelenjen meg tanúsítványban"
+  :targets    (23)
   :row-args   ()
   :literals   (nil)
   :plist-keys ()
@@ -304,210 +334,121 @@
  
  
  (
-  ;; "(3) Bankszámlaszám"
-  :target     "Bankszamlaszam"
+  :field      "(3) Bankszámlaszám"
+  :targets    (24)
   :row-args   (3)
   :literals   ()
   :plist-keys ()
   :generator  identity
-  :injector   set-bookmark
+  :injector   set-formfield
   )
  
  
  (
-  ;; "(3) Irányítószám"
-  :target     "Irszam"
+  :field      "(3) Irányítószám"
+  :targets    (25)
   :row-args   (4)
   :literals   ()
   :plist-keys ()
   :generator  (lambda (value) (parse-string (round (parse-number value))))
-  :injector   set-bookmark
+  :injector   set-formfield
   )
  
  
  (
-  ;; "(3) Település"
-  :target     "Telepules"
+  :field      "(3) Település"
+  :targets    (26)
   :row-args   (5)
   :literals   ()
   :plist-keys ()
   :generator  clean-string
-  :injector   set-bookmark
+  :injector   set-formfield
   )
  
  
  (
-  ;; "(3) Közterület neve, házszám"
-  :target     "Kozter"
+  :field      "(3) Közterület neve, házszám"
+  :targets    (27)
   :row-args   (6)
   :literals   ()
   :plist-keys ()
   :generator  clean-string
-  :injector   set-bookmark
+  :injector   set-formfield
   )
 
 
  (
-  ;; "(3) Telefon"
-  :target     "SzervTel"
-;  :target     47
+  :field      "(3) Telefon"
+  :targets    (29)
   :row-args   (7)
   :literals   ()
   :plist-keys ()
-  :generator  identity
-  :injector   set-bookmark
+  :generator  (lambda (value)
+                (subseq (fix-phone-number value) 4))
+  :injector   set-formfield
   )
  
  
  (
-  ;; "(3) E-mail cím"
-  :target     "SzervEmail"
-;  :target     12
+  :field      "(3) E-mail cím"
+  :targets    (30)
   :row-args   (8)
   :literals   ()
   :plist-keys ()
   :generator  clean-string
-  :injector   set-bookmark
+  :injector   set-formfield
   )
  
 
-#| (
-  ;; "(4) Név"
-  :target     "Szöveg17"
-  :row-args   ()
-  :literals   ()
-  :plist-keys ()
-  :generator  identity
-  :injector   set-formfield
-  )
- 
- 
  (
-  ;; "(4) Adószám"
-  :target     "Szöveg18"
-  :row-args   ()
-  :literals   ()
-  :plist-keys ()
-  :generator  identity
-  :injector   set-formfield
-  )
- 
- 
- (
-  ;; "(4) Bankszámlaszám"
-  :target     ""
-  :row-args   ()
-  :literals   ()
-  :plist-keys ()
-  :generator  identity
-  :injector   set-formfield
-  )
- 
- 
- (
-  ;; "(4) Irányítószám"
-  :target     "Szöveg19"
-  :row-args   ()
-  :literals   ()
-  :plist-keys ()
-  :generator  identity
-  :injector   set-formfield
-  )
- 
- 
- (
-  ;; "(4) Település"
-  :target     ""
-  :row-args   ()
-  :literals   ()
-  :plist-keys ()
-  :generator  identity
-  :injector   set-formfield
-  )
- 
- 
- (
-  ;; "(4) Közterület neve, házszám"
-  :target     "Szöveg21"
-  :row-args   ()
-  :literals   ()
-  :plist-keys ()
-  :generator  identity
-  :injector   set-formfield
-  )
- 
- 
- (
-  ;; "(4) Telefon"
-  :target     "Szöveg10"
-  :row-args   ()
-  :literals   ()
-  :plist-keys ()
-  :generator  identity
-  :injector   set-formfield
-  )
- 
- 
- (
-  ;; "(4) E-mail"
-  :target     "Szöveg22"
-  :row-args   ()
-  :literals   ()
-  :plist-keys ()
-  :generator  identity
-  :injector   set-formfield
-  )|#
- 
-
- (
-  ;; "(5) A tanúsítványban megjelenjen?"
-  :target     "SzervEgysNegyzet"
+  :field      "(5) A tanúsítványban megjelenjen?"
+  :targets    (40)
   :row-args   (9)
   :literals   ()
   :plist-keys ()
   :generator  (lambda (value)
-                (not (or (msoffice:empty-cell-p value)
+                (not (or (ccoffice:empty-cell-p value)
                          (string= value ""))))
   :injector   set-checkbox
   )
 
  
  (
-  ;; "(5) Szervezeti egység neve"
-  :target     "SzervezetEgyseg"
+  :field      "(5) Szervezeti egység neve"
+  :targets    (41)
   :row-args   (9)
   :literals   ()
   :plist-keys ()
   :generator  clean-string
-  :injector   set-bookmark
+  :injector   set-formfield
   )
  
  
  (
-  ;; "(6) Név*"
-  :target     "KepvJogNev"
+  :field      "(6) Név*"
+  :targets    (42)
   :row-args   (10)
   :literals   ()
   :plist-keys ()
   :generator  clean-string
-  :injector   set-bookmark
+  :injector   set-formfield
   )
  
  
  (
-  ;; "(6) Beosztás*"
-  :target     "KepvJogBeoszt"
+  :field      "(6) Beosztás*"
+  :targets    (44)
   :row-args   (11)
   :literals   ()
   :plist-keys ()
   :generator  clean-string
-  :injector   set-bookmark
+  :injector   set-formfield
   )
  
 
  (
-  ;; "(6) Név"
-  :target     "Kepvis2"
+  :field      "(6) Név"
+  :targets    (43)
   :row-args   ()
   :literals   ("")
   :plist-keys ()
@@ -517,8 +458,8 @@
  
  
  (
-  ;; "(6) Beosztás"
-  :target     "Szöveg61"
+  :field      "(6) Beosztás"
+  :targets    (45)
   :row-args   ()
   :literals   ("")
   :plist-keys ()
@@ -528,8 +469,8 @@
 
  
  (
-  ;; "(7) Viselt családnév"
-  :target     "VisCsNev"
+  :field      "(7) Viselt családnév"
+  :targets    (46)
   :row-args   (12)
   :literals   ()
   :plist-keys ()
@@ -539,8 +480,8 @@
  
  
  (
-  ;; "(7) Viselt utónév 1"
-  :target     "VisUtNev1"
+  :field      "(7) Viselt utónév 1"
+  :targets    (47)
   :row-args   (13)
   :literals   ()
   :plist-keys ()
@@ -550,8 +491,8 @@
  
  
  (
-  ;; "(7) Viselt utónév 2"
-  :target     "VisUtNev2"
+  :field      "(7) Viselt utónév 2"
+  :targets    (48)
   :row-args   (14)
   :literals   ()
   :plist-keys ()
@@ -561,8 +502,8 @@
  
  
  (
-  ;; "(7) Születési családnév"
-  :target     "SzulCsNev"
+  :field      "(7) Születési családnév"
+  :targets    (49)
   :row-args   (15)
   :literals   ()
   :plist-keys ()
@@ -572,8 +513,8 @@
  
  
  (
-  ;; "(7) Születési utónév 1"
-  :target     "SzulUtNev1"
+  :field      "(7) Születési utónév 1"
+  :targets    (50)
   :row-args   (16)
   :literals   ()
   :plist-keys ()
@@ -583,8 +524,8 @@
  
  
  (
-  ;; "(7) Születési utónév 2"
-  :target     "SzulUtNev2"
+  :field      "(7) Születési utónév 2"
+  :targets    (51)
   :row-args   (17)
   :literals   ()
   :plist-keys ()
@@ -594,8 +535,8 @@
  
  
  (
-  ;; "(7) Anyja születési családneve"
-  :target     "AnyjaCsNev"
+  :field      "(7) Anyja születési családneve"
+  :targets    (52)
   :row-args   (18)
   :literals   ()
   :plist-keys ()
@@ -605,8 +546,8 @@
  
  
  (
-  ;; "(7) Anyja születési utóneve 1"
-  :target     "AnyjaUtNev1"
+  :field      "(7) Anyja születési utóneve 1"
+  :targets    (53)
   :row-args   (19)
   :literals   ()
   :plist-keys ()
@@ -616,8 +557,8 @@
  
  
  (
-  ;; "(7) Anyja születési utóneve 2"
-  :target     "AnyjaUtNev2"
+  :field      "(7) Anyja születési utóneve 2"
+  :targets    (54)
   :row-args   (20)
   :literals   ()
   :plist-keys ()
@@ -627,8 +568,8 @@
  
  
  (
-  ;; "(7) Születési ország"
-  :target     "SzulOrsz"
+  :field      "(7) Születési ország"
+  :targets    (55)
   :row-args   (21)
   :literals   ()
   :plist-keys ()
@@ -638,8 +579,8 @@
  
  
  (
-  ;; "(7) Születési hely"
-  :target     "SzulHely"
+  :field      "(7) Születési hely"
+  :targets    (56)
   :row-args   (22)
   :literals   ()
   :plist-keys ()
@@ -649,30 +590,35 @@
  
  
  (
-  ;; "(7) Születési dátum"
-  :target     "SzulDatum"
+  :field      "(7) Születési dátum"
+  :targets    (57)
   :row-args   (23)
   :literals   ()
   :plist-keys ()
-  :generator  identity
+;  :generator  identity
+  :generator  (lambda (val)
+                (cond ((stringp val) val)
+                      ((numberp val)
+                       (subseq (excel-date-string val) 0 10))
+                      (t "")))
   :injector   set-formfield
   )
  
  
- (
-  ;; "(7.2) Beosztás"
-  :target     "Beosztas"
-  :row-args   (24)
-  :literals   ()
-  :plist-keys ()
-  :generator  clean-string
-  :injector   set-formfield
-  )
+ ;(
+ ;:field       "(7.2) Beosztás"
+ ; :targes     58
+ ; :row-args   (24)
+ ; :literals   ()
+ ; :plist-keys ()
+ ; :generator  clean-string
+ ; :injector   set-formfield
+ ; )
  
 
  (
-  ;; "(7.2) A tanúsítványban megjelenjen?"
-  :target     "BeosztNegyzet"
+  :field      "(7.2) A tanúsítványban megjelenjen?"
+  :targets    (59)
   :row-args   ()
   :literals   (nil)
   :plist-keys ()
@@ -682,9 +628,9 @@
 
  
  (
-  ;; "(7.2) Személyazonosító ig."
-  :target     "SzigNegyzet"
-  :row-args   (26)
+  :field      "(7.2) Személyazonosító ig."
+  :targets    (60)
+  :row-args   (25)
   :literals   ()
   :plist-keys ()
   :generator  (lambda (id-number)
@@ -695,9 +641,9 @@
  
  
  (
-  ;; "(7.2) Útlevél"
-  :target     "UtlevelNegyzet"
-  :row-args   (26)
+  :field      "(7.2) Útlevél"
+  :targets    (61)
+  :row-args   (25)
   :literals   ()
   :plist-keys ()
   :generator  (lambda (id-number)
@@ -709,9 +655,9 @@
  
  
  (
-  ;; "(7.2) Vezetõi engedély"
-  :target     "VezengNegyzet"
-  :row-args   (26)
+  :field      "(7.2) Vezetõi engedély"
+  :targets    (62)
+  :row-args   (25)
   :literals   ()
   :plist-keys ()
   :generator  (lambda (id-number)
@@ -723,9 +669,9 @@
  
  
  (
-  ;; "(7.2) Igazolvány száma"
-  :target     "Igszam"
-  :row-args   (26)
+  :field      "(7.2) Igazolvány száma"
+  :targets    (63)
+  :row-args   (25)
   :literals   ()
   :plist-keys ()
   :generator  (lambda (id-number)
@@ -735,8 +681,20 @@
 
 
  (
-  ;; "(7.2) Telefon"
-  :target     "Telefon"
+  :field      "(7.2) Telefon"
+  :targets    (65)
+  :row-args   (26)
+  :literals   ()
+  :plist-keys ()
+  :generator  (lambda (value)
+                (subseq (fix-phone-number value) 4))
+  :injector   set-formfield
+  )
+ 
+ 
+ (
+  :field      "(7.3) E-mail"
+  :targets    (66)
   :row-args   (27)
   :literals   ()
   :plist-keys ()
@@ -745,20 +703,9 @@
   )
  
  
- (
-  ;; "(7.3) E-mail"
-  :target     "Email"
-  :row-args   (28)
-  :literals   ()
-  :plist-keys ()
-  :generator  clean-string
-  :injector   set-formfield
-  )
- 
- 
 (
-  ;; "(8.1) Alany neve"
-  :target     "Szöveg48"
+  :field      "(8.1) Alany neve"
+  :targets    (67)
   :row-args   ()
   :literals   ("")
   :plist-keys ()
@@ -768,8 +715,8 @@
  
  
  (
-  ;; "(8.2) Tanúsítványban megjelenõ e-mail cím"
-  :target     "Szöveg48"
+  :field      "(8.2) Tanúsítványban megjelenõ e-mail cím"
+  :targets    (68)
   :row-args   ()
   :literals   ("")
   :plist-keys ()
@@ -779,8 +726,8 @@
  
 
  (
-  ;; "Kelt hely"
-  :target     "Szöveg56"
+  :field      "Kelt hely"
+  :targets    (69)
   :row-args   (5)
   :literals   ()
   :plist-keys ()
@@ -790,15 +737,13 @@
 
   
  (
-  ;; "Kelt dátum"
-  :target     "Szöveg57"
+  :field      "Kelt dátum"
+  :targets    (70)
   :row-args   ()
-  :literals   ("idõbélyegzõ szerint")
+  :literals   ("elektronikus idõbélyegzõ szerint")
   :plist-keys ()
   :generator  clean-string
-;  :injector   set-formfield
-  :injector   set-bookmark
+  :injector   set-formfield
   )
-
 
 )
