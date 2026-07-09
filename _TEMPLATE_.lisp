@@ -316,7 +316,7 @@ of keys and values:
   :row-args   (2)
   :literals   ()
   :plist-keys ()
-;  :generator  (lambda (value) (parse-string (round (parse-taxid value))))
+;  :generator  (lambda (value) (parse-string/ (round (parse-taxid value))))
   :generator  taxid
   :injector   set-formfield
   )
@@ -350,7 +350,7 @@ of keys and values:
   :row-args   (4)
   :literals   ()
   :plist-keys ()
-  :generator  (lambda (value) (parse-string (round (parse-number value))))
+  :generator  (lambda (value) (parse-string/ (round (parse-number value))))
   :injector   set-formfield
   )
  
