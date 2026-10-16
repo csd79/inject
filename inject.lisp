@@ -42,7 +42,7 @@
 
 
 (defun set-bookmark (document bookmark string &key (if-not-found :skip))
-  ;; TYPETEXT will not overwrite selection if the new string is ""...
+  ;; TYPETEXT will not overwrite selection if the new string is "".
   (cclet* ((notnull (if (string= string "") " " string))
            (select  (select-bookmark document bookmark :if-not-found if-not-found)))
     (when select
@@ -150,46 +150,28 @@
     (99 "wdFieldDisplayBarcode: DisplayBarcode field.")))
 
 
-#|(defun list-formfields (docfile)
-  (with-property-accessors
-    (setf (property-accessors-on) t)
-      (with-document (:doc doc :open docfile :save nil :close t)
-        (cclet* ((formfields (?'formfields doc)))
-          (loop for i from 1 upto (?'count formfields) doing
-                (cclet* ((formfield (!'item formfields i)))
-                  (format t "Number: ~a; Name: ~a; Type: ~a; Enabled: ~a~%" i
-                          (?'name formfield)
-                          (second (assoc (?'type formfield)
-                                         *formfield-types*))
-                          (?'enabled formfield))))))))|#
 (defun list-formfields (docfile)
+  "Return a plist containing info about all formfields in DOCFILE."
   (with-document (:doc doc :open docfile :save nil :close t)
-    (cclet* ((formfields (?'formfields doc)))
-      (loop for i from 1 upto (?'count formfields) doing
-            (cclet* ((formfield (!'item formfields i)))
-              (format t "Number: ~a; Name: ~a; Type: ~a; Enabled: ~a~%" i
-                      (?'name formfield)
-                      (second (assoc (?'type formfield)
-                                     *formfield-types*))
-                      (?'enabled formfield)))))))
+    (cclet* ((formfields (?'formfields doc))
+             (field      nil))
+      (loop for i from 1 upto (?'count formfields)
+            doing (setf field (!'item formfields i))
+            collecting (list :number i
+                             :name (?'name field)
+                             :type (second (assoc (?'type field) *formfield-types*))
+                             :status (?'enabled field))))))
 
 
-#|(defun list-bookmarks (docfile)
-  (with-property-accessors
-    (setf (property-accessors-on) t)
-      (with-document (:doc doc :open docfile :save nil :close t)
-        (cclet* ((bookmarks (?'bookmarks doc)))
-          (loop for i from 1 upto (?'count bookmarks) doing
-                (cclet* ((bookmark (!'item bookmarks i)))
-                  (format t "Number: ~a; Name: ~a~%" i
-                          (?'name bookmark))))))))|#
 (defun list-bookmarks (docfile)
+  "Return a plist of all bookmarks in DOCFILE."
   (with-document (:doc doc :open docfile :save nil :close t)
-    (cclet* ((bookmarks (?'bookmarks doc)))
-      (loop for i from 1 upto (?'count bookmarks) doing
-            (cclet* ((bookmark (!'item bookmarks i)))
-              (format t "Number: ~a; Name: ~a~%" i
-                      (?'name bookmark)))))))
+    (cclet* ((bookmarks (?'bookmarks doc))
+             (bookmark  nil))
+      (loop for i from 1 upto (?'count bookmarks)
+            doing (setf bookmark (!'item bookmarks i))
+            collecting (list :number i
+                             :name (?'name bookmark))))))
 
 
 ;; ----------------------------------------------------------------------
@@ -199,7 +181,7 @@
 (defparameter *plist* '())
 (defparameter *row-ids* #'(lambda (row) (format nil "Sor: ~a" row)))
 
-#|(defmessenger inject-messenger ((err) field phase row function value row-arg-keys literals plist-keys plist-vals)
+(defmessenger inject-messenger ((err) field phase row function value row-arg-keys literals plist-keys plist-vals)
   "~2%Hiba a ~a mezõ értékének ~a közben:~%~a~&~a függvény: ~a~%~a~a~a   Hiba: ~a~%"
   field
   (case phase (:generator "generálása") (:injector "beszúrása"))
@@ -213,37 +195,10 @@
   (if (or literals plist-vals)
     (format nil "   Egyéb lehetséges tényezõk: ~a~%" (append literals plist-vals))
     "")
-  err)|#
-(defun inject-messenger (description row)
-  (destructuring-bind (&key field; targets row-args literals plist-keys generator injector
-                            ;compd-gen compd-inj &allow-other-keys)
-                            )
-      description
-    (defmessenger inject-messenger* ((err))
-      "~2%Hiba a ~a mezõ kitöltése közben:~%"
-      field
-      )))
+  err)
 
 
-
-#|      (defmessenger inject-messenger* ((err) field targets row-args literals plist-keys generator injector compd-gen compd-inj row)
-        "~2%Hiba a ~a mezõ értékének ~a közben:~%~a~&~a függvény: ~a~%~a~a~a   Hiba: ~a~%"
-        field
-        (case phase (:generator "generálása") (:injector "beszúrása"))
-        (funcall *row-ids* row)
-        (case phase (:generator "   Generáló") (:injector "   Beszúró"))
-        function
-        (if value (format nil "   Érték: ~a~%" value) "")
-        (if row-arg-keys
-          (format nil "   Érintett oszlopok: ~a~%" row-arg-keys)
-          "")
-        (if (or literals plist-vals)
-          (format nil "   Egyéb lehetséges tényezõk: ~a~%" (append literals plist-vals))
-          "")
-        err)))|#
-
-
-#|(defun act-on-description (description row document)
+(defun act-on-description (description row document)
   (catch 'skip-field
     ;; Raw description
     (destructuring-bind (&key field targets row-args literals plist-keys generator injector
@@ -265,28 +220,10 @@
             (skippable (condition 'skip-field
                                   (inject-messenger field :injector row injector value row-args
                                                     literals plist-keys nil))
-              (funcall compd-inj document target value))))))))|#
-(defun act-on-description (description row document)
-  (catch 'skip-field
-    ;; Raw description
-    (destructuring-bind (&key field targets row-args literals plist-keys generator injector
-                              compd-gen compd-inj &allow-other-keys)
-        description
-      ;; Resolved argument lists
-      (let ((row-args*  (mapcar #'(lambda (column) (xcref row column)) row-args))
-            (plist-vals (mapcar #'(lambda (key) (getf *plist* key)) plist-keys)))
-        ;; Uppon error, jump out of this function and on to the next field
-        (skippable (condition 'skip-field (inject-messenger description row))
-          ;; Do each target
-          (dolist (target targets)
-            ;; Generate value, skip to next field uppon error
-            (let* ((args  (append row-args* literals plist-vals))
-                   (value (apply compd-gen args)))
-              ;; Inject value, skip to next field uppon error
               (funcall compd-inj document target value))))))))
 
 
-(defun process-table (obj)
+(defun process-table (obj intf s)
   (do-xarows (row r (source-data obj (get-state obj :inject-sourcekey)))
     (with-document (:doc doc :open (namestring (get-state obj :inject-doctemp))
                     :save nil :close t)
@@ -299,12 +236,11 @@
             (!'save doc)
             (when (get-state obj :inject-save-pdf)
               (!'saveas2 doc (concatenate 'string outname ".pdf") +wd-format-pdf+))))))
-    (disp obj "~a~%" (funcall (get-state obj :inject-dump-fn) row))
-    (pstep obj)
-    (pabort obj)))
+    (format s "~a~%" (funcall (get-state obj :inject-dump-fn) row))
+    (progress intf)))
 
 
-(defun load-descriptions (file)
+#|(defun load-descriptions (file)
   (destructuring-bind (params descriptions)
       (load-forms file :count 2)
     (values params
@@ -314,22 +250,27 @@
                           (append desc
                                   (list :compd-gen (compiled-fn generator)
                                         :compd-inj (compiled-fn injector)))))
-                    descriptions))))
+                    descriptions))))|#
+(defun load-descriptions (file)
+  "Load the 'descriptions' file & compile any embedded lambda expressions."
+  (destructuring-bind (params descriptions) (load-forms file :count 2)
+    (values params
+     (mapcar #'(lambda (desc)
+                 (destructuring-bind (&key generator injector &allow-other-keys) desc
+                   (override-pairs desc `(:compd-gen ,(compiled-fn generator)
+                                          :compd-inj ,(compiled-fn injector)))))
+             descriptions))))
 
 
 (defun injection (obj &key (plist '()) (greeting "") (row-ids nil))
   ;; Creating script obj, adding doctemplate and output filenames to it's state
-  (let ((*plist* plist)
-        (*row-ids* (or row-ids *row-ids*))
-        (sourcekey (get-state obj :inject-sourcekey)))
-    (wax::with-progress-new ("Generálás" obj)
-      ;; Setting progress bar length
-      (setf (pstep-limit obj)
-            (xarray-actual-height 
-             (source-data obj sourcekey)))
-      (disp obj greeting)
-      ;; Starting process
-      (process-table obj))))
+  (let* ((*plist* plist)
+         (*row-ids* (or row-ids *row-ids*))
+         (sourcekey (get-state obj :inject-sourcekey))
+         (length    (xarray-actual-height (source-data obj sourcekey))))
+    (with-progress-window (intf length obj :title "Dokumentumok generálása" :stream s)
+      (format s greeting)
+      (process-table obj intf s))))
 
 
 ;; ----------------------------------------------------------------------
@@ -347,12 +288,6 @@
                         (read file))))
     (testx descriptions)))
 |#
-
-
-
-
-
-
 
 
 
